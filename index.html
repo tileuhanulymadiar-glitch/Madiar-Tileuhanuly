@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Симулятор перебора пароля и защиты от него</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+<h1>Сколько проживёт пароль</h1>
+<p class="lead">Калькулятор и визуализация. Ничего не отправляется и ничего не подбирается: нет запросов ни к каким формам входа, все числа считаются в вашем браузере. Смотрите на разрыв между левой и правой колонками.</p>
+
+<div class="grid">
+<div>
+ <section class="panel" aria-labelledby="h-pw">
+  <h2 id="h-pw">Пароль</h2>
+  <div class="row"><label for="len" style="margin:0">Длина</label><b id="lenv"></b></div>
+  <input id="len" type="range" min="1" max="20" value="8">
+  <label style="margin-top:14px">Набор символов</label>
+  <div class="chk"><input type="checkbox" id="lo" checked><label for="lo" style="margin:0;color:inherit">a–z <small>26 знаков</small></label></div>
+  <div class="chk"><input type="checkbox" id="up" checked><label for="up" style="margin:0;color:inherit">A–Z <small>26 знаков</small></label></div>
+  <div class="chk"><input type="checkbox" id="di" checked><label for="di" style="margin:0;color:inherit">0–9 <small>10 знаков</small></label></div>
+  <div class="chk"><input type="checkbox" id="sy"><label for="sy" style="margin:0;color:inherit">Символы !@#$… <small>32 знака</small></label></div>
+  <div class="row" style="margin-top:14px"><label for="spd" style="margin:0">Скорость перебора</label><b id="spdv"></b></div>
+  <input id="spd" type="range" min="0" max="13" step="1" value="10">
+  <div class="chips" id="presets"></div>
+  <label for="pw">Пример реального пароля для словарной атаки</label>
+  <input id="pw" type="text" value="Qwerty123!" autocomplete="off" spellcheck="false">
+  <p class="note">Пароль не покидает страницу и не показывается в результатах. Не вводите свой настоящий пароль.</p>
+ </section>
+ <section class="panel" aria-labelledby="h-def">
+  <h2 id="h-def">Защита на сервере</h2>
+  <label for="lim">Лимит попыток в минуту с одного IP</label>
+  <input id="lim" type="number" min="1" max="1000" value="10">
+  <label for="win">Блокировка после 5 неудач</label>
+  <select id="win"><option value="900">на 15 минут</option><option value="86400">на 24 часа</option><option value="inf">навсегда, до разблокировки админом</option></select>
+  <label for="ips">Адресов у атакующего (ботнет)</label>
+  <input id="ips" type="number" min="2" max="1000000" value="5000">
+ </section>
+ <section class="panel" aria-labelledby="h-thr">
+  <h2 id="h-thr">Модель угроз для честной оценки</h2>
+  <div class="chk"><input type="checkbox" id="dict" checked><label for="dict" style="margin:0;color:inherit">Словарная атака<small>перебор по частым паролям и шаблонам, а не по всем комбинациям</small></label></div>
+  <div class="chk"><input type="checkbox" id="dist" checked><label for="dist" style="margin:0;color:inherit">Распределённая атака<small>одна попытка с каждого из тысяч адресов</small></label></div>
+  <div class="chk"><input type="checkbox" id="leak"><label for="leak" style="margin:0;color:inherit">Утекла база хешей<small>перебор на железе атакующего, сервер не участвует</small></label></div>
+  <div class="chk"><input type="checkbox" id="tfa"><label for="tfa" style="margin:0;color:inherit">Включён второй фактор<small>одного пароля для входа недостаточно</small></label></div>
+ </section>
+</div>
+
+<div>
+ <section class="panel" aria-labelledby="h-res">
+  <h2 id="h-res">Три сценария защиты</h2>
+  <div class="sum" id="sum"></div>
+  <div class="legend"><span><i style="background:var(--arith)"></i>Арифметика: оценка сверху, перебор всего пространства</span><span><i style="background:var(--hon)"></i>Честная оценка: с реальными атаками</span></div>
+  <div id="sc"></div>
+  <div class="axis" id="axis" aria-hidden="true"></div>
+  <p class="note">Шкала логарифмическая: каждое деление правее ровно в разы больше. Время подбора всего пространства; в среднем пароль находится вдвое быстрее.</p>
+ </section>
+
+ <section class="panel" aria-labelledby="h-log">
+  <h2 id="h-log">Журнал инцидентов</h2>
+  <div class="tabs" id="tabs" role="group" aria-label="Сценарий журнала"></div>
+  <button id="run" style="margin-bottom:10px">Запустить симуляцию</button>
+  <div id="log" role="log" tabindex="0" aria-label="Журнал попыток"><div class="empty">Нажмите «Запустить симуляцию». Это вымышленный журнал, построенный из ваших параметров: одна учётная запись, один источник атаки, время виртуальное.</div></div>
+ </section>
+
+ <section class="panel" aria-labelledby="h-len">
+  <h2 id="h-len">Зачем длина и блокировка</h2>
+  <dl>
+   <dt>Длина: цена перебора</dt><dd id="lenx"></dd>
+   <dt>Блокировка: скорость подбора</dt><dd id="lockx"></dd>
+  </dl>
+  <p class="note">Длина защищает при офлайн-переборе после утечки хешей, блокировка только пока атака идёт через сервер. Словарь обходит обе меры, второй фактор закрывает вход.</p>
+ </section>
+ <section class="panel" aria-labelledby="h-why">
+  <h2 id="h-why">Откуда берётся разрыв</h2>
+  <dl>
+   <dt>Словарь</dt><dd>Люди выбирают предсказуемо, поэтому перебирается не всё пространство, а короткий список вариантов с типичными добавками (заглавная, цифры, «!» в конце). Длина и алфавит почти ничего не дают.</dd>
+   <dt>Утечка хешей</dt><dd>Лимиты и блокировки существуют только на сервере. С украденной базой перебор идёт офлайн с полной скоростью. Здесь защищает только медленный хеш (bcrypt, Argon2) и длинный уникальный пароль.</dd>
+   <dt>Распределённая атака</dt><dd>Лимит по IP делится на число адресов. Блокировка по аккаунту это обходит, но у неё свои слабости: её можно использовать, чтобы заблокировать законного владельца, и она не мешает распылению, когда один частый пароль пробуют на тысячах аккаунтов.</dd>
+   <dt>Второй фактор</dt><dd>Угаданный пароль перестаёт давать вход. Остаются фишинг, перехват кода и усталость от push-запросов, то есть другая задача.</dd>
+  </dl>
+ </section>
+</div>
+</div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
